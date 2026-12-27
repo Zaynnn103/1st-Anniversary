@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1st Anniversary — For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #190308;
+      --bg-maroon: #360813;
+      --card-bg: rgba(34, 6, 13, 0.78);
+      --border: rgba(168, 209, 255, 0.25);
+      --cream: #f8f1e7;
+      --cream-muted: rgba(248, 241, 231, 0.72);
+      --blue: #8ec5ff;
+      --blue-glow: rgba(142, 197, 255, 0.45);
+      --gold: #e5c687;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top center, #4a0d1c 0%, var(--bg-maroon) 35%, var(--bg-dark) 100%);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    #bg-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bg-canvas { z-index: 0; }
+    #fx-canvas { z-index: 50; }
+
+    /* Music Bar */
+    .music-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(25, 3, 8, 0.75);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: var(--cream);
+      cursor: pointer;
+    }
+    .music-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 10px var(--blue);
+    }
+    .music-bar.paused .music-dot { background: #777; box-shadow: none; }
+
+    /* Stage Wrapper */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 20px 40px;
+      text-align: center;
+      animation: fadeIn 0.8s ease forwards;
+    }
+    .stage.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(142, 197, 255, 0.08);
+    }
+
+    .script {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      color: var(--blue);
+      text-shadow: 0 0 18px var(--blue-glow);
+    }
+    .serif { font-family: 'Cormorant Garamond', serif; }
+
+    h1.script { font-size: clamp(2.8rem, 11vw, 3.8rem); line-height: 1.1; margin-bottom: 10px; }
+    h2.script { font-size: clamp(2.1rem, 8.5vw, 2.8rem); line-height: 1.15; margin-bottom: 8px; }
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--cream-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1px solid var(--blue);
+      background: linear-gradient(135deg, rgba(142, 197, 255, 0.25), rgba(54, 8, 19, 0.6));
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.4s;
+      box-shadow: 0 0 20px rgba(142, 197, 255, 0.18);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.hidden-delay { opacity: 0; pointer-events: none; }
+    .btn.show-delay { opacity: 1; pointer-events: auto; }
+
+    /* Photo Frame */
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 5;
+      margin: 14px auto 18px;
+      padding: 10px 10px 30px;
+      background: linear-gradient(180deg, #faf5ee, #ece2d5);
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transform: rotate(-1.5deg);
+    }
+    .photo-frame .img-wrap {
+      width: 100%;
+      height: 100%;
+      background: #23060d;
+      overflow: hidden;
+      border-radius: 3px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-placeholder {
+      padding: 16px;
+      color: var(--blue);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .photo-caption {
+      position: absolute;
+      bottom: 7px;
+      left: 0; right: 0;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #3d1822;
+    }
+
+    /* Game 1: Lock */
+    .lock-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0 16px;
+    }
+    .digit-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .digit-btn {
+      width: 56px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(142, 197, 255, 0.1);
+      color: var(--blue);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .digit-val {
+      width: 56px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(15, 2, 5, 0.8);
+      border: 1px solid var(--gold);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .lock-msg { min-height: 22px; font-size: 13px; color: #ffb3c1; margin-bottom: 14px; }
+
+    /* Game 2: Tap 27 */
+    .tap-arena {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(142, 197, 255, 0.08), rgba(15, 2, 5, 0.75));
+      border: 1px dashed var(--border);
+      overflow: hidden;
+      touch-action: none;
+      margin: 14px 0;
+    }
+    .heart-target {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      user-select: none;
+      animation: popIn 0.2s ease;
+      filter: drop-shadow(0 0 10px rgba(142, 197, 255, 0.7));
+    }
+    @keyframes popIn { from { transform: scale(0.2); } to { transform: scale(1); } }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      transition: width 0.2s;
+    }
+
+    /* Game 3: Tic Tac Toe */
+    .ttt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 270px;
+      margin: 18px auto;
+    }
+    .ttt-cell {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 2, 5, 0.65);
+      font-size: 34px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ttt-cell.o { color: var(--gold); }
+    .ttt-status { font-size: 14px; color: var(--cream-muted); min-height: 24px; margin-bottom: 10px; }
+
+    /* Game 4: Scratch Card */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      height: 360px;
+      margin: 14px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--gold);
+      touch-action: none;
+      background: #23060d;
+    }
+    .scratch-secret {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle, #3d0b18, #190308);
+    }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Finale */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .counter-box {
+      background: rgba(15, 2, 5, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+    .counter-num { font-size: 20px; font-weight: 600; color: var(--blue); font-family: 'Cormorant Garamond', serif; }
+    .counter-lbl { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--cream-muted); }
+
+    .letter-box {
+      text-align: left;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.12rem;
+      line-height: 1.75;
+      color: var(--cream);
+      background: rgba(15, 2, 5, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 16px 0;
+      white-space: pre-line;
+    }
+
+    .gallery {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 10px 4px 18px;
+      scroll-snap-type: x mandatory;
+      width: 100%;
+    }
+    .gallery .photo-frame {
+      flex: 0 0 210px;
+      margin: 0;
+      scroll-snap-align: center;
+      cursor: pointer;
+    }
+
+    .coupon {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--gold);
+      background: rgba(229, 198, 135, 0.08);
+    }
+
+    /* Envelope */
+    .envelope-wrap {
+      width: 240px;
+      height: 160px;
+      margin: 24px auto;
+      position: relative;
+      background: linear-gradient(145deg, #2d0711, #4a0e1d);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.3s;
+    }
+    .envelope-wrap:hover { transform: scale(1.04); }
+    .wax-seal {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #9fd0ff, #2a65a8);
+      border: 2px solid #d4e8ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 24px var(--blue-glow);
+    }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(10, 1, 4, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 10px; border: 2px solid var(--cream); }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Audio Elements -->
+  <audio id="bgm" loop preload="auto"></audio>
+  <audio id="vn" preload="auto"></audio>
+
+  <button class="music-bar paused" id="music-toggle" type="button">
+    <span class="music-dot"></span>
+    <span id="music-label">beside you — keshi</span>
+  </button>
+
+  <!-- INTRO -->
+  <section class="stage active" id="stage-intro">
+    <div class="card">
+      <div class="eyebrow">27 Desember 2025 — 27 Desember 2026</div>
+      <h1 class="script" id="intro-title">One Year With You</h1>
+      <p class="subtitle" id="intro-sub">
+        Ada 4 permainan kecil yang sudah aku siapkan buat merayakan 365 hari kita. Pakai headset atau nyalain suaranya ya.
+      </p>
+      <button class="btn" id="btn-start">Mulai Perjalanan ✨</button>
+    </div>
+  </section>
+
+  <!-- GAME 1: LOCK -->
+  <section class="stage" id="stage-lock">
+    <div class="card">
+      <div class="eyebrow">Level 1 • Pintu Masuk</div>
+      <h2 class="script">Gembok Rahasia</h2>
+      <p class="subtitle" id="lock-clue">Masukkan 4 angka tanggal &amp; bulan jadian kita.</p>
+      <div class="lock-row" id="lock-row"></div>
+      <div class="lock-msg" id="lock-msg"></div>
+      <button class="btn" id="btn-unlock">Buka Gembok</button>
+    </div>
+  </section>
+
+  <!-- CHAPTER TRANSITION (Reusable Full Screen) -->
+  <section class="stage" id="stage-chapter">
+    <div class="card">
+      <div class="eyebrow" id="chap-eyebrow">Chapter I</div>
+      <h2 class="script" id="chap-title">Awal Cerita</h2>
+      <div class="photo-frame">
+        <div class="img-wrap" id="chap-img-wrap"></div>
+        <div class="photo-caption" id="chap-caption">27 Desember 2025</div>
+      </div>
+      <p class="subtitle" id="chap-text"></p>
+      <button class="btn hidden-delay" id="btn-chap-next">Lanjut →</button>
+    </div>
+  </section>
+
+  <!-- GAME 2: TAP 27 -->
+  <section class="stage" id="stage-tap">
+    <div class="card">
+      <div class="eyebrow">Level 2 • Tangkap Rindu</div>
+      <h2 class="script">Tap 27 Hati</h2>
+      <p class="subtitle">Kumpulkan <strong id="tap-count">0</strong> / 27 hati biru sebelum mereka menghilang!</p>
+      <div class="tap-arena" id="tap-arena"></div>
+      <div class="progress-bar"><div class="progress-fill" id="tap-progress"></div></div>
+    </div>
+  </section>
+
+  <!-- GAME 3: TIC TAC TOE -->
+  <section class="stage" id="stage-ttt">
+    <div class="card">
+      <div class="eyebrow">Level 3 • Main Santai</div>
+      <h2 class="script">Tic-Tac-Toe</h2>
+      <p class="subtitle">Kamu 💙 lawan Aku 🌙. Menangkan 1 ronde buat lanjut!</p>
+      <div class="ttt-status" id="ttt-status">Giliran kamu duluan!</div>
+      <div class="ttt-grid" id="ttt-grid"></div>
+      <button class="btn" id="btn-ttt-reset" style="display:none;">Main Lagi</button>
+    </div>
+  </section>
+
+  <!-- GAME 4: SCRATCH -->
+  <section class="stage" id="stage-scratch">
+    <div class="card">
+      <div class="eyebrow">Level Terakhir • Kejutan</div>
+      <h2 class="script">Gosok Layarnya</h2>
+      <p class="subtitle">Gosok pelan-pelan pakai jarimu sampai amplop rahasianya muncul.</p>
+      <div class="scratch-box">
+        <div class="scratch-secret">
+          <div style="font-size:44px; margin-bottom:10px;">💌</div>
+          <div class="script" style="font-size:2rem; color:var(--blue);">Terbuka!</div>
+          <p class="subtitle" style="margin:8px 0 0;">Sebentar lagi kamu sampai di surat akhirnya…</p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENVELOPE REVEAL -->
+  <section class="stage" id="stage-envelope">
+    <div class="card">
+      <div class="eyebrow">Grand Finale</div>
+      <h2 class="script">Sebuah Surat Untukmu</h2>
+      <p class="subtitle">Tekan segel birunya untuk membuka.</p>
+      <div class="envelope-wrap" id="btn-open-env">
+        <div class="wax-seal">💙</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="stage" id="stage-finale">
+    <div class="card" style="max-width:480px;">
+      <div class="eyebrow">Happy 1st Anniversary</div>
+      <h1 class="script">Always Beside You</h1>
+      <div class="counter-grid">
+        <div class="counter-box"><div class="counter-num" id="c-days">365</div><div class="counter-lbl">Hari</div></div>
+        <div class="counter-box"><div class="counter-num" id="c-hours">00</div><div class="counter-lbl">Jam</div></div>
+        <div class="counter-box"><div class="counter-num" id="c-mins">00</div><div class="counter-lbl">Menit</div></div>
+        <div class="counter-box"><div class="counter-num" id="c-secs">00</div><div class="counter-lbl">Detik</div></div>
+      </div>
+
+      <button class="btn" id="btn-vn" style="margin-bottom:12px;">🎙️ Dengerin Suaraku</button>
+      <div id="vn-msg" style="font-size:12px; color:var(--cream-muted); min-height:18px;"></div>
+
+      <div class="letter-box" id="love-letter"></div>
+
+      <div class="eyebrow" style="margin-top:18px;">Galeri Kenangan (Geser →)</div>
+      <div class="gallery" id="polaroid-gallery"></div>
+
+      <div class="coupon">
+        <div class="eyebrow" style="margin-bottom:4px;">Digital Gift Voucher</div>
+        <div class="serif" style="font-size:1.25rem; margin-bottom:10px;" id="coupon-title">1× Free Movie &amp; Dinner Date Malam Ini</div>
+        <button class="btn" id="btn-claim">Klaim Hadiah 🎁</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt="Foto" /></div>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN (UBAH DI SINI SAJA)
+    // =========================================================================
+    const CONFIG = {
+      startDate: "2025-12-27T00:00:00",
+      secretCode: "2712",
+      lockClue: "Masukkan 4 angka tanggal & bulan jadian kita (DDMM).",
+      bgmFile: "beside-you.mp3",
+      vnFile: "vn-aku.mp4",
+      chapters: [
+        {
+          eyebrow: "Chapter I",
+          title: "Awal Cerita",
+          photo: "chapter1.jpg",
+          caption: "27 Desember 2025",
+          text: "Siapa sangka mulai dari main roblox 😹, hari ini kita sudah sampai di titik satu tahun bersama kamu nyangka gaa? wkwk."
+        },
+        {
+          eyebrow: "Chapter II",
+          title: "Melawan Jarak",
+          photo: "chapter2.jpg",
+          caption: "Pejuang LDR",
+          text: "Terima kasih sudah tetap bersabar buat menunggu dan selalu jadi rumah paling nyaman walau terpisah jarak."
+        },
+        {
+          eyebrow: "Chapter III",
+          title: "Kamu Selalu Menang",
+          photo: "chapter3.jpg",
+          caption: "Favorite Person",
+          text: "Nggak cuma di game ini, di hatiku juga kamu selalu jadi pemenangnya dan salah jadi salah satunya. Tetep stay yaa, masih ada sesuatu yang nunggu kamu…"
+        }
+      ],
+      letter: `Sayang,\n\nSelamat hari jadi yang pertama. Satu tahun menjalani LDR bukan hal yang mudah, tapi bersamamu semuanya terasa layak diperjuangkan.\n\nTerima kasih untuk setiap tawa, cerita random sebelum tidur, roblox yang kadang menemani, keluh kesah kita menjadi bahan untuk tetap hidup dan kesabaran yang nggak pernah habis. Semoga jarak ini segera selesai, dan tahun-tahun berikutnya bisa kita rayakan sambil duduk bersebelahan.\n\nHappy 1st Anniversary. Always beside you. 💙`,
+      polaroids: [
+        { src: "polaroid1.JPG", caption: "Momen Favorit #1" },
+        { src: "polaroid2.JPG", caption: "Momen Favorit #2" },
+        { src: "polaroid3.jpg", caption: "Momen Favorit #3" }
+      ],
+      couponText: "1× Free Dinner & Movie Date Pilihanmu Malam Ini"
+    };
+
+    // Apply initial config texts
+    document.getElementById("lock-clue").textContent = CONFIG.lockClue;
+    document.getElementById("love-letter").textContent = CONFIG.letter;
+    document.getElementById("coupon-title").textContent = CONFIG.couponText;
+
+    // Audio Setup (BGM + Voice Note Ducking + Clear Error Feedback)
+    const bgm = document.getElementById("bgm");
+    const vn = document.getElementById("vn");
+    const musicToggle = document.getElementById("music-toggle");
+    const musicLabel = document.getElementById("music-label");
+    function setAudioSource(el, file, type) {
+      el.innerHTML = "";
+      const src = document.createElement("source");
+      src.src = file;
+      if (type) src.type = type;
+      el.appendChild(src);
+      el.load();
+    }
+    setAudioSource(bgm, CONFIG.bgmFile, "audio/mpeg");
+    setAudioSource(vn, CONFIG.vnFile, "audio/mp4");
+    let isPlaying = false;
+
+    function toggleMusic(forcePlay = false) {
+      if (forcePlay || bgm.paused) {
+        bgm.volume = 0.65;
+        bgm.play().then(() => {
+          isPlaying = true;
+          musicToggle.classList.remove("paused");
+          musicLabel.textContent = "beside you — keshi";
+        }).catch((err) => {
+          console.error("BGM playback failed:", err);
+          musicToggle.classList.add("paused");
+          musicLabel.textContent = err && err.name === "NotSupportedError"
+            ? "Audio perlu dibuka di Chrome/Edge"
+            : "Ketuk untuk putar lagu";
+        });
+      } else {
+        bgm.pause();
+        isPlaying = false;
+        musicToggle.classList.add("paused");
+      }
+    }
+    musicToggle.addEventListener("click", () => toggleMusic());
+
+    document.getElementById("btn-vn").addEventListener("click", () => {
+      const msg = document.getElementById("vn-msg");
+      if (vn.paused) {
+        vn.play().then(() => {
+          bgm.volume = 0.15; // Ducking BGM
+          msg.textContent = "Memutar voice note…";
+        }).catch((err) => {
+          console.error("VN playback failed:", err);
+          if (err && err.name === "NotSupportedError") {
+            msg.textContent = "Format audio tidak didukung di browser ini — coba buka di Chrome/Edge.";
+          } else {
+            msg.textContent = `Gagal memutar "${CONFIG.vnFile}": ${err && err.message ? err.message : "cek file sejajar dengan index.html"}`;
+          }
+        });
+      } else {
+        vn.pause();
+        bgm.volume = 0.65;
+        msg.textContent = "";
+      }
+    });
+    vn.addEventListener("ended", () => {
+      bgm.volume = 0.65;
+      document.getElementById("vn-msg").textContent = "Selesai diputar 💙";
+    });
+
+    // Helper: Vibrate + Stage Switch
+    const buzz = (ms = 25) => navigator.vibrate && navigator.vibrate(ms);
+    function showStage(id) {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPhoto(container, src, label) {
+      container.innerHTML = "";
+      const img = new Image();
+      img.src = src;
+      img.alt = label;
+      img.onload = () => container.appendChild(img);
+      img.onerror = () => {
+        container.innerHTML = `<div class="photo-placeholder">🌙<br><br>Taruh foto di:<br><strong>${src}</strong></div>`;
+      };
+    }
+
+    // Chapter Transition
+    function showChapter(index, nextCallback) {
+      const ch = CONFIG.chapters[index];
+      document.getElementById("chap-eyebrow").textContent = ch.eyebrow;
+      document.getElementById("chap-title").textContent = ch.title;
+      document.getElementById("chap-caption").textContent = ch.caption;
+      document.getElementById("chap-text").textContent = ch.text;
+      renderPhoto(document.getElementById("chap-img-wrap"), ch.photo, ch.title);
+
+      const btn = document.getElementById("btn-chap-next");
+      btn.className = "btn hidden-delay";
+      btn.onclick = nextCallback;
+      showStage("stage-chapter");
+      setTimeout(() => { btn.className = "btn show-delay"; }, 2200);
+    }
+
+    // Intro
+    document.getElementById("btn-start").addEventListener("click", () => {
+      buzz(20);
+      toggleMusic(true);
+      showStage("stage-lock");
+    });
+
+    // =========================================================================
+    // GAME 1: GEMBOK KODE
+    // =========================================================================
+    const digits = [0, 0, 0, 0];
+    const lockRow = document.getElementById("lock-row");
+    digits.forEach((_, i) => {
+      const col = document.createElement("div");
+      col.className = "digit-col";
+      col.innerHTML = `
+        <button class="digit-btn" type="button" data-i="${i}" data-d="1">▲</button>
+        <div class="digit-val" id="d-${i}">0</div>
+        <button class="digit-btn" type="button" data-i="${i}" data-d="-1">▼</button>
+      `;
+      lockRow.appendChild(col);
+    });
+    lockRow.addEventListener("click", (e) => {
+      const btn = e.target.closest(".digit-btn");
+      if (!btn) return;
+      buzz(15);
+      const i = +btn.dataset.i;
+      const d = +btn.dataset.d;
+      digits[i] = (digits[i] + d + 10) % 10;
+      document.getElementById(`d-${i}`).textContent = digits[i];
+      document.getElementById("lock-msg").textContent = "";
+    });
+    document.getElementById("btn-unlock").addEventListener("click", () => {
+      if (digits.join("") === CONFIG.secretCode) {
+        buzz(40);
+        showChapter(0, () => { showStage("stage-tap"); startTapGame(); });
+      } else {
+        buzz([30, 40, 30]);
+        document.getElementById("lock-msg").textContent = "Belum pas nih, coba ingat lagi tanggal jadian kita 😉";
+      }
+    });
+
+    // =========================================================================
+    // GAME 2: TAP 27 HATI
+    // =========================================================================
+    let tapScore = 0, tapTimer = null;
+    function startTapGame() {
+      tapScore = 0;
+      document.getElementById("tap-count").textContent = "0";
+      document.getElementById("tap-progress").style.width = "0%";
+      const arena = document.getElementById("tap-arena");
+      arena.innerHTML = "";
+
+      function spawnHeart() {
+        if (tapScore >= 27) return;
+        const h = document.createElement("div");
+        h.className = "heart-target";
+        h.textContent = Math.random() > 0.3 ? "💙" : "✨";
+        const maxX = Math.max(20, arena.clientWidth - 54);
+        const maxY = Math.max(20, arena.clientHeight - 54);
+        h.style.left = Math.random() * maxX + "px";
+        h.style.top = Math.random() * maxY + "px";
+        h.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (!h.parentNode) return;
+          h.remove();
+          buzz(18);
+          tapScore++;
+          document.getElementById("tap-count").textContent = tapScore;
+          document.getElementById("tap-progress").style.width = `${(tapScore / 27) * 100}%`;
+          if (tapScore >= 27) {
+            clearInterval(tapTimer);
+            setTimeout(() => showChapter(1, () => { showStage("stage-ttt"); initTTT(); }), 350);
+          }
+        });
+        arena.appendChild(h);
+        setTimeout(() => h.remove(), 1600);
+      }
+
+      spawnHeart();
+      tapTimer = setInterval(spawnHeart, 580);
+    }
+
+    // =========================================================================
+    // GAME 3: TIC TAC TOE
+    // =========================================================================
+    let board = Array(9).fill(""), tttActive = true;
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function checkWin(p) { return wins.some(w => w.every(i => board[i] === p)); }
+    function initTTT() {
+      board = Array(9).fill("");
+      tttActive = true;
+      document.getElementById("ttt-status").textContent = "Giliran kamu duluan!";
+      document.getElementById("btn-ttt-reset").style.display = "none";
+      const grid = document.getElementById("ttt-grid");
+      grid.innerHTML = "";
+      board.forEach((_, i) => {
+        const c = document.createElement("button");
+        c.className = "ttt-cell";
+        c.addEventListener("click", () => playerMove(i, c));
+        grid.appendChild(c);
+      });
+    }
+    function playerMove(i, cell) {
+      if (!tttActive || board[i]) return;
+      buzz(15);
+      board[i] = "X";
+      cell.textContent = "💙";
+      if (checkWin("X")) {
+        tttActive = false;
+        document.getElementById("ttt-status").textContent = "Yeay! Kamu selalu menang di hatiku ✨";
+        setTimeout(() => showChapter(2, () => { showStage("stage-scratch"); initScratch(); }), 1200);
+        return;
+      }
+      if (!board.includes("")) {
+        tttActive = false;
+        document.getElementById("ttt-status").textContent = "Seri! Coba sekali lagi ya.";
+        document.getElementById("btn-ttt-reset").style.display = "inline-flex";
+        return;
+      }
+      tttActive = false;
+      setTimeout(() => {
+        const empty = board.map((v, idx) => v === "" ? idx : -1).filter(idx => idx !== -1);
+        const pick = empty[Math.floor(Math.random() * empty.length)]; // Sengaja mudah dikalahkan
+        board[pick] = "O";
+        const botCell = document.getElementById("ttt-grid").children[pick];
+        botCell.textContent = "🌙";
+        botCell.classList.add("o");
+        if (checkWin("O")) {
+          document.getElementById("ttt-status").textContent = "Wah aku menang tipis, ulang yuk biar kamu menang!";
+          document.getElementById("btn-ttt-reset").style.display = "inline-flex";
+        } else if (!board.includes("")) {
+          document.getElementById("ttt-status").textContent = "Seri! Coba sekali lagi ya.";
+          document.getElementById("btn-ttt-reset").style.display = "inline-flex";
+        } else {
+          tttActive = true;
+          document.getElementById("ttt-status").textContent = "Giliran kamu!";
+        }
+      }, 450);
+    }
+    document.getElementById("btn-ttt-reset").addEventListener("click", initTTT);
+
+    // =========================================================================
+    // GAME 4: SCRATCH CARD
+    // =========================================================================
+    function initScratch() {
+      const canvas = document.getElementById("scratch-canvas");
+      const box = canvas.parentElement;
+      canvas.width = box.clientWidth;
+      canvas.height = box.clientHeight;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#5c7fa3");
+      grad.addColorStop(0.5, "#8ec5ff");
+      grad.addColorStop(1, "#415e7d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#190308";
+      ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("GOSOK DI SINI ✨", canvas.width / 2, canvas.height / 2);
+
+      let scratching = false, done = false;
+      function scratch(e) {
+        if (!scratching || done) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX ?? e.touches[0].clientX) - rect.left;
+        const y = (e.clientY ?? e.touches[0].clientY) - rect.top;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function checkPercent() {
+        if (done) return;
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        for (let i = 3; i < data.length; i += 64) if (data[i] === 0) cleared++;
+        if (cleared / (data.length / 64) > 0.55) {
+          done = true;
+          canvas.style.opacity = "0";
+          buzz(50);
+          setTimeout(() => showStage("stage-envelope"), 900);
+        }
+      }
+      canvas.addEventListener("pointerdown", (e) => { scratching = true; scratch(e); });
+      canvas.addEventListener("pointermove", scratch);
+      window.addEventListener("pointerup", () => { if (scratching) { scratching = false; checkPercent(); } });
+    }
+
+    // =========================================================================
+    // ENVELOPE & FINALE
+    // =========================================================================
+    document.getElementById("btn-open-env").addEventListener("click", () => {
+      buzz(60);
+      showStage("stage-finale");
+      startFireworks();
+      buildGallery();
+      updateCounter();
+      setInterval(updateCounter, 1000);
+    });
+
+    function updateCounter() {
+      const diff = Math.max(0, Date.now() - new Date(CONFIG.startDate).getTime());
+      document.getElementById("c-days").textContent = Math.floor(diff / 86400000);
+      document.getElementById("c-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("c-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("c-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+    }
+
+    function buildGallery() {
+      const gal = document.getElementById("polaroid-gallery");
+      if (gal.children.length) return;
+      CONFIG.polaroids.forEach((p, idx) => {
+        const frame = document.createElement("div");
+        frame.className = "photo-frame";
+        frame.style.transform = `rotate(${idx % 2 === 0 ? -2 : 2}deg)`;
+        const wrap = document.createElement("div");
+        wrap.className = "img-wrap";
+        renderPhoto(wrap, p.src, p.caption);
+        const cap = document.createElement("div");
+        cap.className = "photo-caption";
+        cap.textContent = p.caption;
+        frame.appendChild(wrap);
+        frame.appendChild(cap);
+        frame.addEventListener("click", () => {
+          const img = wrap.querySelector("img");
+          if (img) {
+            document.getElementById("lightbox-img").src = img.src;
+            document.getElementById("lightbox").classList.add("open");
+          }
+        });
+        gal.appendChild(frame);
+      });
+    }
+    document.getElementById("lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    document.getElementById("btn-claim").addEventListener("click", (e) => {
+      buzz(40);
+      e.target.textContent = "Terklaim! Kirim screenshot ini ke aku 💙";
+      e.target.disabled = true;
+    });
+
+    // =========================================================================
+    // BACKGROUND STARS & FINALE FIREWORKS
+    // =========================================================================
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bctx = bgCanvas.getContext("2d");
+    const stars = Array.from({ length: 55 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, s: Math.random() * 0.0004 + 0.0001
+    }));
+    function resizeCanvases() {
+      bgCanvas.width = fxCanvas.width = window.innerWidth;
+      bgCanvas.height = fxCanvas.height = window.innerHeight;
+    }
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fctx = fxCanvas.getContext("2d");
+    resizeCanvases();
+    window.addEventListener("resize", resizeCanvases);
+
+    (function animateStars() {
+      bctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      stars.forEach(st => {
+        st.y -= st.s;
+        if (st.y < 0) st.y = 1;
+        bctx.fillStyle = "rgba(168, 209, 255, 0.55)";
+        bctx.beginPath();
+        bctx.arc(st.x * bgCanvas.width, st.y * bgCanvas.height, st.r, 0, Math.PI * 2);
+        bctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    })();
+
+    let particles = [];
+    function startFireworks() {
+      setInterval(() => {
+        const x = Math.random() * fxCanvas.width;
+        const y = Math.random() * fxCanvas.height * 0.5;
+        const color = Math.random() > 0.4 ? "#8ec5ff" : "#e5c687";
+        for (let i = 0; i < 26; i++) {
+          const a = (Math.PI * 2 * i) / 26;
+          const sp = Math.random() * 3 + 1.5;
+          particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+        }
+      }, 1100);
+      (function loopFX() {
+        fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        particles = particles.filter(p => p.life > 0.02);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.018;
+          fctx.globalAlpha = p.life;
+          fctx.fillStyle = p.color;
+          fctx.beginPath();
+          fctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          fctx.fill();
+        });
+        fctx.globalAlpha = 1;
+        requestAnimationFrame(loopFX);
+      })();
+    }
+  </script>
+</body>
+</html>
